@@ -161,10 +161,15 @@ body.embedded .top { justify-content: flex-end; }
       <button type="button" id="latest" class="latest">Latest block</button></div></div>
   <div class="strip" id="strip" role="group" aria-label="Blocks, oldest to newest. Arrow keys move between them; Home and End go to the oldest and the latest."></div>
 </section>
+<section class="chain" id="live-sec" aria-labelledby="liveh">
+  <div class="chead"><h2 id="liveh">Live — blocks the index has not reached yet</h2></div>
+  <p class="live-body" style="margin:12px 0 0">Checking litecoinspace.org…</p>
+</section>
 <section id="panel"></section>
 <p id="live" class="sr-only" aria-live="polite"></p>
 <footer><a href="https://github.com/nightfallenxyz/pqsb-ltc-wallet" rel="noopener">PQSB Litecoin wallet</a><span aria-hidden="true">·</span><a href="https://github.com/EspressoSystems/PQSB" rel="noopener">Based on Espresso Systems PQSB</a><span aria-hidden="true">·</span><a href="https://litecoinspace.org" rel="noopener">litecoinspace.org</a></footer>
 </main>
+<script src="live-scan.js"></script>
 <script>
 'use strict';
 {
@@ -507,8 +512,46 @@ async function load() {
     const k = newestKey() || (BLOCKS[0] && BLOCKS[0].key);
     if (k) select(k, null, {url: false}); else strip();
   }
+  liveCheck(); // non-blocking: the index above is the verified record
 }
 load();
+
+// ---- live check: blocks past the index, read straight from litecoinspace.org in this browser.
+// The index is the verified record; this only covers the gap after it, and it finds spends only —
+// a funding pays to a P2WSH output, and any P2WSH output could be a vault, so fundings cannot be
+// recognised from block data alone. A match here is a shape match only (one input, 51 witness
+// items, the 1,985-byte script); it is listed as unverified until the scanner confirms it.
+async function liveCheck() {
+  const sec = $('#live-sec'), body = sec.querySelector('.live-body');
+  const done = html => { body.outerHTML = html; };
+  if (typeof liveScan !== 'function') { done('<p style="margin:12px 0 0">Live check unavailable: live-scan.js did not load. The index above is still the verified record.</p>'); return; }
+  const from = D.tip ? D.tip.height : (D.start_height || 0) - 1;
+  let tip;
+  try {
+    const r = await fetch('https://litecoinspace.org/api/blocks/tip/height', {cache: 'no-cache'});
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    tip = parseInt(await r.text(), 10);
+    if (!Number.isFinite(tip)) throw new Error('bad tip');
+  } catch (e) {
+    done('<p style="margin:12px 0 0">Live check unavailable: litecoinspace.org could not be reached. The index above is still the verified record.</p>');
+    return;
+  }
+  const gap = tip - from;
+  if (gap <= 0) { done(`<p style="margin:12px 0 0">Up to date: the index reaches the chain tip (block ${n(tip)}).</p>`); return; }
+  const CAP = 25, startH = Math.max(from + 1, tip - CAP + 1);
+  body.textContent = `Checking blocks ${n(startH)} to ${n(tip)} against litecoinspace.org…`;
+  try {
+    const {scanned, found} = await liveScan(startH - 1, tip);
+    if (!found.length) {
+      done(`<p style="margin:12px 0 0">Checked ${plural(scanned, 'new block')} (blocks ${n(startH)} to ${n(tip)}) against litecoinspace.org: no PQSB spends found.${gap > CAP ? ` The index is ${n(gap)} blocks behind; the live check only covers the last ${CAP}.` : ''}</p>`);
+      return;
+    }
+    done(`<div style="margin-top:12px"><p style="margin:0 0 8px">Checked ${plural(scanned, 'new block')} (blocks ${n(startH)} to ${n(tip)}) and found ${plural(found.length, 'PQSB spend')} — <b>unverified, shape match only</b>. It will appear in the index above once the scanner confirms it.</p>` +
+      found.map(f => `<div class="tx" style="cursor:default"><span class="k s" aria-hidden="true">S</span><span><b>Spend, block ${n(f.height)}</b><span class="mono">${esc(f.txid)}</span></span><span class="r">${ext('tx/' + f.txid, 'View on litecoinspace.org')}</span></div>`).join('') + '</div>');
+  } catch (e) {
+    done('<p style="margin:12px 0 0">Live check failed while reading blocks from litecoinspace.org. The index above is still the verified record.</p>');
+  }
+}
 }
 </script>
 </body></html>
