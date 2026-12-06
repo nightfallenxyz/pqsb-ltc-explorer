@@ -250,7 +250,7 @@ const verdict = e => { const [a, b] = verdictText(e); return `<span class="${fai
 
 // ---- the chain: whole blocks, a page at a time
 function perPage() { const w = $('#strip').clientWidth, link = innerWidth <= 600 ? 26 : 32, min = innerWidth <= 600 ? 112 : 128; return Math.max(1, Math.floor((w + link) / (min + link))); }
-function clampStart(i) { const p = perPage(); return Math.max(0, Math.min(Math.max(0, BLOCKS.length - p), i)); }
+function clampStart(i) { const p = perPage(); return Math.max(0, Math.min(Math.max(0, Math.floor((BLOCKS.length - 1) / p) * p), i)); }
 function newestKey() { const conf = BLOCKS.filter(b => b.key !== 'mempool'); return conf.length ? conf[conf.length - 1].key : null; }
 function strip() {
   const el = $('#strip'), p = perPage();
@@ -260,8 +260,8 @@ function strip() {
       : `<div class="empty"><b>No PQSB transactions yet</b>The scanner has found none in the blocks it read${D.tip ? `, up to block ${n(D.tip.height)}` : ''}.</div>`;
     return;
   }
-  if (start == null) start = BLOCKS.length - p;
-  start = clampStart(start);
+  if (start == null) start = clampStart(BLOCKS.length);
+  start = clampStart(Math.floor(start / p) * p);
   const page = BLOCKS.slice(start, start + p), onPage = page.some(b => b.key === openB);
   let html = '';
   page.forEach((b, i) => {
@@ -286,9 +286,8 @@ function strip() {
 }
 function show(key) {                                       // the page that holds this block
   const i = BLOCKS.findIndex(b => b.key === key), p = perPage();
-  if (start == null) start = clampStart(BLOCKS.length - p);
-  if (i >= 0 && i < start) start = clampStart(i);
-  else if (i >= start + p) start = clampStart(i - p + 1);
+  if (start == null) start = clampStart(BLOCKS.length);
+  if (i >= 0 && (i < start || i >= start + p)) start = clampStart(Math.floor(i / p) * p);
 }
 
 // ---- the open block and the chosen transaction
@@ -453,7 +452,7 @@ $('#strip').addEventListener('keydown', ev => {
 });
 const page = dir => { start = clampStart(start + dir * perPage()); strip(); };
 $('#prev').onclick = () => page(-1); $('#next').onclick = () => page(1);
-$('#latest').onclick = () => { const k = newestKey(); if (k) { start = clampStart(BLOCKS.length - perPage()); select(k, null, {focus: 'block'}); } };
+$('#latest').onclick = () => { const k = newestKey(); if (k) { start = clampStart(BLOCKS.length); select(k, null, {focus: 'block'}); } };
 $('#oldest').onclick = () => { if (BLOCKS.length) { start = 0; select(BLOCKS[0].key, null, {focus: 'block'}); } };
 $('#range').addEventListener('click', ev => { if (ev.target.closest('#reopen')) { start = null; show(openB); strip(); $(`#strip [data-b="${CSS.escape(openB)}"]`)?.focus(); } });
 let lastPer = 0;
