@@ -1,0 +1,514 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PQSB Litecoin Explorer</title>
+<meta name="description" content="Every Practical Quantum Safe Litecoin transaction on Litecoin mainnet, checked and listed. A Litecoin port of Espresso Systems PQSB Explorer.">
+<style>
+/* Litecoin port of Espresso Systems PQSB Explorer (quantum.espressosys.com).
+   Original: Espresso Systems PQSB, explorer/index.html. Litecoin colours, litecoinspace.org links,
+   litoshis/LTC units. The page is the chain: blocks with PQSB transactions left to right, a block opens to its transactions, a transaction to its checks.
+   It reads index.json beside it, or a <script id="data"> when one is embedded; nothing else. */
+   The page is the chain: blocks with PQSB transactions left to right, a block opens to its transactions, a transaction to its checks.
+   It reads index.json beside it, or a <script id="data"> when one is embedded; nothing else. */
+:root { color-scheme: light; --bg: #eef2f7; --surface: #ffffff; --tint: #e2ebf5; --ink: #16283f; --muted: #5a6b84;
+  --line: #d3dde8; --line2: #aebfd6; --seg: #345d9d; --leg: #2f5d8a; --btn: #16283f; --btn-ink: #eef2f7; --sel: #d3e0f0;
+  --ok: #2e7d4f; --bad: #a63a24; --bad-bg: #f9e1da; --shade: rgba(22, 40, 63, .10); --seg-ink: #24497a; --ctl: #7d93b5;
+  --text: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif; --mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { color-scheme: dark; --bg: #0f1a2b; --surface: #16283f; --tint: #1d3450;
+  --ink: #eef2f7; --muted: #aebfd6; --line: #2a3f5c; --line2: #3d5a80; --seg: #7da2d6; --leg: #8db4dc; --btn: #e2ebf5; --btn-ink: #16283f;
+  --sel: #24497a; --ok: #8fc79a; --bad: #ee8a6b; --bad-bg: #3a1a12; --shade: rgba(0, 0, 0, .35); --seg-ink: #7da2d6; --ctl: #7d93b5; } }
+:root[data-theme="dark"] { color-scheme: dark; --bg: #0f1a2b; --surface: #16283f; --tint: #1d3450; --ink: #fff7ef; --muted: #dcc0ab;
+  --line: #40251a; --line2: #5a3828; --seg: #de9e67; --leg: #8db4dc; --btn: #fcebde; --btn-ink: #270903; --sel: #4a2615; --ok: #8fc79a;
+  --bad: #ee8a6b; --bad-bg: #3a1a12; --shade: rgba(0, 0, 0, .35); --seg-ink: #de9e67; --ctl: #8a5f48; }
+* { box-sizing: border-box; min-width: 0; }
+html { accent-color: var(--seg); caret-color: var(--seg); }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 var(--text); -webkit-font-smoothing: antialiased; overflow-x: clip; }
+::selection { background: var(--sel); color: var(--ink); }
+main { max-width: 1240px; margin: 0 auto; padding: 28px max(4vw, 16px) 64px; display: grid; gap: 16px; }
+a { color: inherit; text-decoration-color: var(--seg); text-underline-offset: 3px; text-decoration-thickness: 1.5px; }
+button { font: inherit; color: inherit; }
+:is(a, button, input, select, [tabindex]):focus-visible { outline: 2px solid var(--seg); outline-offset: 2px; }
+.mono { font-family: var(--mono); font-size: 13px; } .mute { color: var(--muted); } .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.warn-t { color: var(--bad); } .ok-t { color: var(--ok); }
+.hidden { display: none !important; }
+.mode-segwit { --m: var(--seg); --mk: var(--seg-ink); } .mode-legacy { --m: var(--leg); --mk: var(--leg); }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px 24px; }
+h1 { display: flex; align-items: center; gap: 10px; margin: 0; font: 600 26px/1.1 var(--text); letter-spacing: -0.02em; }
+h1 svg { width: 30px; height: 30px; flex: none; }
+.status { font-size: 13px; line-height: 1.5; color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
+.callout { padding: 10px 14px; border-radius: 8px; background: var(--tint); font-size: 14px; }
+.callout.warn { background: var(--bad-bg); border: 1px solid var(--bad); }
+/* search */
+.search { position: relative; }
+.search input { width: 100%; height: 42px; padding: 0 12px 0 38px; border: 1px solid var(--ctl); border-radius: 10px; background: var(--surface);
+  color: var(--ink); font: 15px var(--mono); }
+.search input::placeholder { font-family: var(--text); color: var(--muted); }
+.search svg { position: absolute; left: 12px; top: 13px; width: 16px; height: 16px; color: var(--muted); }
+.sugg { position: absolute; z-index: 10; left: 0; right: 0; top: calc(100% + 4px); padding: 4px; background: var(--surface); border: 1px solid var(--line2);
+  border-radius: 10px; box-shadow: 0 10px 28px var(--shade); }
+.sugg .mono { overflow-wrap: anywhere; }
+.sugg p { margin: 0; padding: 8px; font-size: 14px; color: var(--muted); }
+.sugg p:empty { display: none; }
+/* the chain: one page of whole blocks at a time, moved by the buttons */
+.chain { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px 14px; }
+.chead { display: flex; justify-content: space-between; align-items: center; gap: 8px 16px; flex-wrap: wrap; }
+.chead h2 { margin: 0; font: 600 17px var(--text); }
+.pager { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.pager button { min-width: 36px; height: 34px; display: grid; place-items: center; border: 1px solid var(--ctl); border-radius: 8px; background: var(--bg); cursor: pointer; }
+.pager button:hover:not(:disabled) { border-color: var(--ink); }
+.pager button:disabled { opacity: .35; cursor: default; }
+.pager svg { width: 16px; height: 16px; }
+.pager .latest { width: auto; padding: 0 12px; font-size: 13px; font-weight: 500; color: var(--ink); }
+.strip { display: flex; align-items: stretch; margin-top: 16px; outline-offset: 4px; }
+.blk { flex: 1 1 0; min-height: 96px; display: grid; align-content: start; gap: 4px; padding: 11px 12px; text-align: left; cursor: pointer;
+  border: 1px solid var(--ctl); border-radius: 10px; background: var(--bg); position: relative; transition: border-color .15s, background .15s, box-shadow .15s; }
+.blk:hover { border-color: var(--ink); box-shadow: 0 4px 12px var(--shade); }
+.blk[aria-current="true"] { background: var(--btn); color: var(--btn-ink); border-color: var(--btn); }
+.blk[aria-current="true"] .bmeta { color: inherit; opacity: .78; }
+.blk .h { font: 600 16px/1.1 var(--text); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; margin-bottom: 6px; }
+.blk .cnt { font-size: 14px; line-height: 1.35; }
+.blk[aria-current="true"] .warn-t { color: inherit; font-weight: 600; }
+.blk .bmeta { font-size: 12px; color: var(--muted); line-height: 1.4; }
+.blk.mp { border-style: dashed; border-color: var(--seg); }
+.blk.mp[aria-current="true"] { border-style: solid; }
+.link { flex: 0 0 32px; display: grid; place-items: center; color: var(--muted); }
+.link svg { width: 16px; height: 16px; }
+.ext { color: var(--muted); font-size: 13px; white-space: nowrap; }
+.ext:hover { color: var(--ink); }
+.ext svg { width: 11px; height: 11px; margin-left: 3px; vertical-align: -1px; }
+.ids { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
+.copy { display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 10px; border: 1px solid var(--ctl); border-radius: 7px; background: var(--bg);
+  color: var(--muted); font-size: 12px; cursor: pointer; }
+.copy:hover { color: var(--ink); border-color: var(--ink); }
+.copy svg { width: 13px; height: 13px; }
+.hashrow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.reopen { border: 0; background: none; padding: 0; color: var(--ink); font: inherit; text-decoration: underline; text-decoration-color: var(--seg); text-underline-offset: 3px; cursor: pointer; }
+.backlink { display: none; justify-self: start; border: 0; background: none; padding: 0; color: var(--muted); font-size: 13px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.sugg [role="option"] { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 7px 8px; border-radius: 7px; cursor: pointer; }
+.sugg [role="option"]:hover, .sugg [role="option"][aria-selected="true"] { background: var(--tint); }
+/* the open block */
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.phead { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 20px; padding: 16px 20px; border-bottom: 1px solid var(--line); background: var(--tint); }
+.phead h2 { margin: 0; font: 600 22px/1.15 var(--text); letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+.phead p { margin: 0; font-size: 13px; color: var(--muted); }
+.pbody { display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); }
+.txs { padding: 16px; border-right: 1px solid var(--line); display: grid; gap: 8px; align-content: start; }
+h3 { margin: 0 0 8px; font: 600 13px var(--text); color: var(--muted); }
+.txs h3 { margin-bottom: 2px; }
+.tx { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 12px; align-items: center; width: 100%; padding: 10px 12px; text-align: left; cursor: pointer;
+  border: 1px solid var(--ctl); border-radius: 10px; background: var(--bg); transition: border-color .15s; }
+.tx:hover { border-color: var(--m); }
+.tx[aria-current="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); background: var(--surface); }
+.k { width: 26px; height: 26px; border-radius: 7px; display: grid; place-items: center; font: 600 12px var(--text); background: var(--mk, var(--muted)); color: var(--bg); }
+.k.s { background: transparent; color: var(--mk, var(--muted)); box-shadow: inset 0 0 0 2px var(--mk, var(--muted)); }
+.tx b { display: block; font-weight: 500; font-size: 14px; }
+.tx .mono { font-size: 12px; color: var(--muted); }
+.tx .r { text-align: right; font-size: 13px; line-height: 1.4; }
+.tx .r small { display: block; font-size: 12px; color: var(--muted); }
+.txd { padding: 18px 22px 24px; display: grid; gap: 22px; align-content: start; }
+.txtop { display: grid; gap: 4px; }
+.txtop h2 { display: flex; align-items: center; gap: 10px; margin: 0; font: 600 20px/1.2 var(--text); letter-spacing: -0.01em; }
+.txtop p { margin: 0; font-size: 14px; }
+.txid { font: 14px/1.45 var(--mono); overflow-wrap: anywhere; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 22px 32px; }
+dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 5px 16px; margin: 0; font-size: 14px; }
+dt { color: var(--muted); } dd { margin: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.jump { display: grid; grid-template-columns: 26px minmax(0, 1fr) 16px; gap: 12px; align-items: center; width: 100%; padding: 11px 12px; text-align: left; cursor: pointer;
+  border: 1px solid var(--ctl); border-radius: 10px; background: var(--bg); transition: border-color .15s; }
+button.jump:hover { border-color: var(--m); }
+div.jump { cursor: default; }
+.jump small { display: block; color: var(--muted); font-size: 12px; }
+.jump svg { width: 16px; height: 16px; color: var(--muted); }
+.checks { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; font-size: 14px; }
+.checks li { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 10px; }
+.checks svg { width: 18px; height: 18px; margin-top: 1px; }
+.checks small { display: block; color: var(--muted); font-size: 12px; }
+.note { margin: 8px 0 0; font-size: 12px; color: var(--muted); }
+.empty { padding: 28px 16px; border: 1px dashed var(--line2); border-radius: 10px; color: var(--muted); text-align: center; flex: 1; }
+.empty b { display: block; color: var(--ink); font-weight: 500; font-size: 16px; margin-bottom: 4px; }
+footer { display: flex; justify-content: flex-end; align-items: baseline; gap: 10px; color: var(--muted); font-size: 13px; }
+/* inside the builder's Explorer tab (tools/pqsb_app.py): the tab gives the title and the frame */
+body.embedded main { padding: 0 0 8px; }
+body.embedded .top h1, body.embedded footer { display: none; }
+body.embedded .top { justify-content: flex-end; }
+#txh:focus { outline: none; }
+@media (max-width: 860px) { .pbody { grid-template-columns: minmax(0, 1fr); } .txs { border-right: 0; border-bottom: 1px solid var(--line); } .backlink { display: inline; } }
+@media (max-width: 600px) { .status { text-align: left; } .chead { display: grid; gap: 10px; } .pager { flex-wrap: wrap; } .pager #range { flex: 1 1 100%; }
+  .pager button { min-width: 44px; height: 44px; } .copy { height: 36px; } footer a, .ext, .backlink { display: inline-block; padding-block: 12px; margin-block: -12px; } .phead h2 { font-size: 19px; } .txd { padding: 16px; } .chain { padding: 14px 14px 12px; } .link { flex-basis: 26px; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+</style></head><body><main>
+<header class="top">
+  <div><h1><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="31" fill="#345d9d"/><text x="32" y="42" text-anchor="middle" font-family="system-ui, sans-serif" font-size="36" font-weight="700" fill="#fff">Ł</text></svg>PQSB Litecoin Explorer</h1>
+</div>
+  <div class="status" id="status">Loading the index…</div>
+</header>
+<div id="sample" class="callout hidden"></div>
+<div id="stale" class="callout warn hidden" role="status"></div>
+<div id="err" class="callout warn hidden" role="alert"></div>
+<div class="callout">Litecoin port of Espresso Systems&rsquo; PQSB Explorer. Every send here is a level-80 PQSB spend, quantum-resistant &mdash; not uncrackable, not audited, and not ECDSA-free: the script still uses CHECKSIG as its introspection mechanism. Experimental &mdash; do not fund with coins you cannot afford to lose. Index lists the verified Litecoin PQSB transactions from Dec 5, 2026 (blocks 3,224,866&ndash;3,224,955); a full-chain rescan is pending, so other PQSB transactions in that range, if any, are not yet listed.</div>
+<form class="search" id="sform" role="search" autocomplete="off">
+    <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M11 11l3.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    <input id="q" type="search" placeholder="Search a txid, or a block height" aria-label="Search a txid, a block height or a block hash" spellcheck="false"
+      role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="sugg-list">
+    <div class="sugg hidden" id="sugg"><div role="listbox" id="sugg-list" aria-label="Matches"></div><p id="sugg-msg" role="status"></p></div>
+  </form>
+<section class="chain" aria-labelledby="chainh">
+  <div class="chead"><h2 id="chainh">Blocks with PQSB transactions</h2>
+    <div class="pager"><span id="range"></span>
+      <button type="button" id="oldest" class="latest">Oldest block</button>
+      <button type="button" id="prev" aria-label="Older blocks"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button type="button" id="next" aria-label="Newer blocks"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button type="button" id="latest" class="latest">Latest block</button></div></div>
+  <div class="strip" id="strip" role="group" aria-label="Blocks, oldest to newest. Arrow keys move between them; Home and End go to the oldest and the latest."></div>
+</section>
+<section id="panel"></section>
+<p id="live" class="sr-only" aria-live="polite"></p>
+<footer><a href="https://github.com/nightfallenxyz/pqsb-ltc-wallet" rel="noopener">PQSB Litecoin wallet</a><span aria-hidden="true">·</span><a href="https://github.com/EspressoSystems/PQSB" rel="noopener">Based on Espresso Systems PQSB</a><span aria-hidden="true">·</span><a href="https://litecoinspace.org" rel="noopener">litecoinspace.org</a></footer>
+</main>
+<script>
+'use strict';
+{
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const n = v => v == null ? '–' : Number(v).toLocaleString('en-US');
+const sat = v => v == null ? '–' : `${n(v)} lits`;
+const btc = v => v == null ? '' : `${(v / 1e8).toFixed(8)} LTC`;
+const short = h => h ? `${h.slice(0, 8)}…${h.slice(-6)}` : '';
+const plural = (v, w) => `${n(v)} ${w}${v === 1 ? '' : 's'}`;
+const ago = sec => { const s = Math.max(0, Math.round(sec)); return s < 90 ? `${s} s` : s < 5400 ? `${Math.round(s / 60)} min` : s < 129600 ? `${Math.round(s / 3600)} h` : `${Math.round(s / 86400)} days`; };
+const when = t => t ? new Date(t * 1000).toISOString().replace('T', ' ').slice(0, 16) + ' UTC' : '–';
+const modeName = m => m === 'segwit' ? 'SegWit' : m === 'legacy' ? 'Legacy' : 'Unknown';
+const bits = v => v != null ? `${v} bits` : 'no known level';
+const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ICON = {
+  ok: '<svg viewBox="0 0 18 18" role="img" aria-label="Passed:"><circle cx="9" cy="9" r="8" fill="none" stroke="var(--ok)" stroke-width="1.4"/><path d="M5.5 9.2l2.3 2.3 4.7-4.9" fill="none" stroke="var(--ok)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  bad: '<svg viewBox="0 0 18 18" role="img" aria-label="Failed:"><circle cx="9" cy="9" r="8" fill="var(--bad-bg)" stroke="var(--bad)" stroke-width="1.4"/><path d="M6.3 6.3l5.4 5.4M11.7 6.3l-5.4 5.4" stroke="var(--bad)" stroke-width="1.6" stroke-linecap="round"/></svg>',
+  na: '<svg viewBox="0 0 18 18" role="img" aria-label="Not run:"><circle cx="9" cy="9" r="8" fill="none" stroke="var(--ctl)" stroke-width="1.4" stroke-dasharray="2.5 2.5"/><path d="M6 9h6" stroke="var(--muted)" stroke-width="1.6" stroke-linecap="round"/></svg>',
+  go: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  out: '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5h5v5M9.5 2.5L3 9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  copy: '<svg viewBox="0 0 14 14" aria-hidden="true"><rect x="4.5" y="4.5" width="7.5" height="7.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M9.5 2.5v-.5A1 1 0 0 0 8.5 1H3a1 1 0 0 0-1 1v5.5a1 1 0 0 0 1 1h.5" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>',
+};
+// Each check: [what it says when it passes, how it is checked, what it says when it fails]
+const CHECKS = {
+  model: ['The script model accepts the spend', 'qsb2/model.py runs the script on its stack with Litecoin’s consensus limits (same limits as Bitcoin)', 'The script model rejects the spend'],
+  consensus: ['Litecoin Core (the node) accepts the spend', 'node validation (testmempoolaccept + mining); standalone consensus library NOT built in this port', 'Litecoin Core (the node) rejects the spend'],
+  script_hash: ['The witness script hashes to the spent output', 'SHA256 of the script is the P2WSH program', 'The witness script does not hash to the spent output'],
+  rebuilt: ['The script is rebuilt from its commitments and key', 'byte for byte, by the layout’s own script builder', 'The script differs from its layout rebuilt from its commitments and key'],
+  relay: ['Within the standard P2WSH relay limits', 'script up to 3,600 bytes, items up to 80, up to 100 items', 'Outside the standard P2WSH relay limits'],
+  arrangements: ['Arrangements left to a forger within the cutoff', 'the pins leave a forger few orders of the openings', 'More arrangements left to a forger than the cutoff'],
+  t_lengths: ['T has its exact length at each position', 'the short signature at each position against the layout’s D', 'T does not have its exact length at every position'],
+  limits: ['Within 10,000 bytes and 201 operations', 'the consensus limits of a script', 'Over 10,000 bytes or 201 operations'],
+};
+let D = null, LOCKS = [], BLOCKS = [], openB = null, openT = null, start = null;
+const site = () => ({main: 'https://litecoinspace.org/', test: 'https://litecoinspace.org/testnet/'}[D.chain] || null);
+const ext = (path, label) => site() ? `<a class="ext" href="${site()}${path}" target="_blank" rel="noopener">${label}${ICON.out}<span class="sr-only"> (opens in a new tab)</span></a>` : '';
+const allTx = () => [...D.entries, ...(D.mempool || [])];
+const live = msg => { const el = $('#live'); el.textContent = ''; requestAnimationFrame(() => { el.textContent = msg; }); };
+
+// ---- locks (a funding and its spend), then blocks of their transactions
+function build() {
+  const locks = new Map();
+  for (const e of D.entries) if (e.kind === 'funding') locks.set(e.id, {f: e, s: null, m: null});
+  const attach = (e, k) => { const id = `${e.funding.txid}:funding:${e.funding.vout}`; if (!locks.has(id)) locks.set(id, {f: null, s: null, m: null, ref: e.funding}); locks.get(id)[k] = e; };
+  for (const e of D.entries) if (e.kind === 'spend') attach(e, 's');
+  for (const e of D.mempool || []) attach(e, 'm');
+  LOCKS = [...locks.values()].map(L => {
+    const sp = L.s || L.m, any = sp || L.f;
+    Object.assign(L, {sp, any, mode: any.mode, level: any.level, layout: any.layout, D: any.D,
+      state: L.s ? 'spent' : L.m ? 'mempool' : 'unspent', bad: [L.f, L.s, L.m].some(e => e && !e.ok)});
+    for (const e of [L.f, L.s, L.m]) if (e) e.L = L;
+    return L;
+  });
+  const by = new Map();
+  const put = (k, e) => { if (!by.has(k)) by.set(k, {key: k, height: e.height, hash: e.block_hash, time: e.time, miner: e.miner, txs: []}); by.get(k).txs.push(e); };
+  for (const e of D.entries) put(String(e.height), e);
+  for (const e of D.mempool || []) put('mempool', e);
+  BLOCKS = [...by.values()].sort((a, b) => (a.key === 'mempool' ? 1e12 : a.height) - (b.key === 'mempool' ? 1e12 : b.height));
+  for (const b of BLOCKS) b.txs.sort((x, y) => (x.position ?? 0) - (y.position ?? 0) || (x.kind === 'funding' ? -1 : 1));
+}
+const blockOf = key => BLOCKS.find(b => b.key === key);
+const blockKey = e => e.height == null ? 'mempool' : String(e.height);
+const failed = e => Object.entries(e.checks || {}).filter(([, v]) => v === false).map(([k]) => k);
+// One line of status where it says something: failures, an unconfirmed spend, a lock not spent. A passing spend needs no label.
+function note(e) {
+  const f = failed(e).length;
+  if (f) return `<span class="warn-t">${f === 1 ? 'a check failed' : f + ' checks failed'}</span>`;
+  if (e.kind === 'spend' && e.height == null) return 'unconfirmed';
+  if (e.kind === 'funding' && e.L.state === 'unspent') return 'not spent';
+  return '';
+}
+function verdictText(e) {
+  const v = Object.values(e.checks || {}), f = v.filter(x => x === false).length, nr = v.filter(x => x === null).length;
+  if (f) return [`Fails ${f} of ${v.length} checks`, ''];
+  return [`Passes ${v.length === 1 ? 'its' : v.length === 2 ? 'both' : 'all ' + v.length} check${v.length === 1 ? '' : 's'}`, nr ? `(${nr} not run)` : ''];
+}
+const verdict = e => { const [a, b] = verdictText(e); return `<span class="${failed(e).length ? 'warn-t' : 'ok-t'}">${a}</span>${b ? ` <span class="mute">${b}</span>` : ''}`; };
+
+// ---- the chain: whole blocks, a page at a time
+function perPage() { const w = $('#strip').clientWidth, link = innerWidth <= 600 ? 26 : 32, min = innerWidth <= 600 ? 112 : 128; return Math.max(1, Math.floor((w + link) / (min + link))); }
+function clampStart(i) { const p = perPage(); return Math.max(0, Math.min(Math.max(0, BLOCKS.length - p), i)); }
+function newestKey() { const conf = BLOCKS.filter(b => b.key !== 'mempool'); return conf.length ? conf[conf.length - 1].key : null; }
+function strip() {
+  const el = $('#strip'), p = perPage();
+  if (!BLOCKS.length) {
+    $('#range').textContent = ''; for (const id of ['#prev', '#next', '#latest', '#oldest']) $(id).disabled = true;
+    el.innerHTML = D.load_error ? '<div class="empty"><b>No index</b>The explorer has no index to show yet.</div>'
+      : `<div class="empty"><b>No PQSB transactions yet</b>The scanner has found none in the blocks it read${D.tip ? `, up to block ${n(D.tip.height)}` : ''}.</div>`;
+    return;
+  }
+  if (start == null) start = BLOCKS.length - p;
+  start = clampStart(start);
+  const page = BLOCKS.slice(start, start + p), onPage = page.some(b => b.key === openB);
+  let html = '';
+  page.forEach((b, i) => {
+    if (i) html += '<span class="link" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8h9M8.5 4.5L12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
+    const mp = b.key === 'mempool', bad = b.txs.some(e => !e.ok), cur = openB === b.key;
+    // one tab stop for the row: the open block, or the first block on the page when the open one is elsewhere
+    const tab = cur || (!onPage && i === 0) ? 0 : -1;
+    html += `<button type="button" class="blk${mp ? ' mp' : ''}" data-b="${esc(b.key)}" tabindex="${tab}" aria-current="${cur}" aria-controls="panel">
+      <span class="h">${mp ? 'Mempool' : n(b.height)}</span>
+      <span class="cnt">${plural(b.txs.length, 'PQSB transaction')}${bad ? '<span class="warn-t">, a check failed</span>' : ''}</span>
+      <span class="bmeta">${mp ? 'Not yet in a block' : esc((b.miner && (b.miner.pool || b.miner.tag)) || 'Unknown miner') + (b.time ? ', ' + ago(Date.now() / 1000 - b.time) + ' ago' : '')}</span></button>`;
+  });
+  el.innerHTML = html;
+  const hs = page.filter(b => b.key !== 'mempool').map(b => b.height);
+  const range = !hs.length ? 'Mempool' : hs.length === 1 ? `Block ${n(hs[0])}` : `Blocks ${n(hs[0])} to ${n(hs[hs.length - 1])}`;
+  const ob = blockOf(openB);
+  // when paging has moved the open block off the row, say which one is open, and offer the way back to it
+  $('#range').innerHTML = esc(range) + (ob && !onPage ? ` · <button type="button" class="reopen" id="reopen">${ob.key === 'mempool' ? 'Mempool' : 'Block ' + n(ob.height)} is open</button>` : '');
+  $('#prev').disabled = $('#oldest').disabled = start === 0; $('#next').disabled = start + p >= BLOCKS.length;
+  const newest = newestKey();
+  $('#latest').disabled = !newest || (openB === newest && start + p >= BLOCKS.length);
+}
+function show(key) {                                       // the page that holds this block
+  const i = BLOCKS.findIndex(b => b.key === key), p = perPage();
+  if (start == null) start = clampStart(BLOCKS.length - p);
+  if (i >= 0 && i < start) start = clampStart(i);
+  else if (i >= start + p) start = clampStart(i - p + 1);
+}
+
+// ---- the open block and the chosen transaction
+function txrow(e) {
+  return `<button type="button" class="tx mode-${esc(e.mode)}" data-t="${esc(e.id)}" aria-current="${openT === e.id}">
+    <span class="k${e.kind === 'spend' ? ' s' : ''}" aria-hidden="true">${e.kind === 'spend' ? 'S' : 'F'}</span>
+    <span><b>${e.kind === 'spend' ? 'Spend' : 'Funding'}, ${modeName(e.mode)}${e.level != null ? ' ' + bits(e.level) : ', no known level'}</b><span class="mono">${short(e.txid)}</span></span>
+    <span class="r"><span class="num">${sat(e.value)}</span><small>${note(e)}</small></span></button>`;
+}
+// The reason under a check: the specific one where the index has it, else how the check is made
+function reason(e, k, v) {
+  const d = e.details || {}, [, how] = CHECKS[k] || [k, ''];
+  if (v == null) return k === 'consensus' ? 'not run: verifier/ was not built where the index was written' : 'not run';
+  if (k === 'model' && d.model && d.model !== 'accepted') return d.model;
+  if (k === 'arrangements' && d.arrangements != null) return `${n(d.arrangements)} left; the cutoff is ${n(d.cutoff)}`;
+  if (k === 'relay' && d.relay) return d.relay.join('; ');
+  if (k === 't_lengths' && d.t_lengths_error) return d.t_lengths_error;
+  if (k === 't_lengths' && v === false && d.t_lengths && e.D) {
+    const lab = e.mode === 'legacy' ? 'component' : 'position';
+    return e.D.map((x, i) => d.t_lengths[i] !== x ? `${lab} ${i} is ${d.t_lengths[i]} bytes, D is ${x}` : null).filter(Boolean).join('; ');
+  }
+  if (k === 'limits' && v === false) return `${n(e.script_bytes)} bytes, ${n(e.script_ops)} operations`;
+  if (k === 'consensus' && v === false) return 'the library refused this input against the output it spends';
+  return how;
+}
+function checks(e) {
+  const rank = v => v === false ? 0 : v == null ? 1 : 2;                     // failures first, then not run, then passed
+  const rows = Object.entries(e.checks || {}).sort((a, b) => rank(a[1]) - rank(b[1]));
+  return `<ul class="checks">${rows.map(([k, v]) => {
+    const [pass, , fail] = CHECKS[k] || [k, '', k];
+    return `<li>${v === true ? ICON.ok : v === false ? ICON.bad : ICON.na}<span>${esc(v === false ? fail : pass)}<small>${esc(reason(e, k, v))}</small></span></li>`;
+  }).join('')}</ul>`;
+}
+const kv = rows => `<dl>${rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`;
+const copyBtn = (text, what) => `<button type="button" class="copy" data-copy="${esc(text)}" data-what="${esc(what)}">${ICON.copy}Copy</button>`;
+function txdetail(e) {
+  const L = e.L, d = e.details || {};
+  const rows = [['Block', e.height != null ? `${n(e.height)}${e.position != null ? `, position ${n(e.position)}` : ''}` : '<span class="mute">in the mempool</span>'],
+    ['Time', e.height != null ? when(e.time) : 'seen ' + ago(Date.now() / 1000 - e.time) + ' ago'],
+    [e.kind === 'funding' ? `Locked, output ${e.n}` : `Spent, input ${e.n}`, `${sat(e.value)} <span class="mute">${btc(e.value)}</span>`]];
+  if (e.kind === 'spend') rows.push(['Paid out', sat(e.out_value)]);
+  rows.push(['Fee', e.fee != null ? `${sat(e.fee)}${e.fee_rate != null ? ` <span class="mute">${e.fee_rate} lit/vB</span>` : ''}` : '–'], ['Size', e.vsize != null ? `${n(e.vsize)} vB` : '–']);
+  if (d.witness_items != null) rows.push(['Witness', `${n(d.witness_items)} items, ${n(d.witness_bytes)} bytes`]);
+  if (d.scriptsig_items != null) rows.push(['scriptSig', `${n(d.scriptsig_items)} items, ${n(d.scriptsig_bytes)} bytes`]);
+  if (e.miner) rows.push(['Miner', esc(e.miner.pool || e.miner.tag || '–')]);
+  if (e.forgery_bits != null) rows.push(['Forgery bound', `2<sup>−${e.forgery_bits}</sup> a try`]);   // only for a known layout
+  if (e.kind === 'funding' && e.derived) rows.push(['Found', '<span class="mute">from its spend’s prevout</span>']);
+  const other = e.kind === 'spend' ? L.f : L.sp;
+  const jump = other ? `<button type="button" class="jump mode-${esc(e.mode)}" data-go="${esc(other.id)}"><span class="k${other.kind === 'spend' ? ' s' : ''}" aria-hidden="true">${other.kind === 'spend' ? 'S' : 'F'}</span>
+      <span>${other.kind === 'spend' ? 'Spent by' : 'Funded by'} <span class="mono">${short(other.txid)}</span><small>${other.height != null ? 'block ' + n(other.height) : 'in the mempool'}${e.kind === 'funding' && other.height != null && e.height != null ? `, held ${plural(other.height - e.height, 'block')}` : ''}</small></span>${ICON.go}</button>`
+    : `<div class="jump"><span class="k s" aria-hidden="true">–</span><span>${e.kind === 'funding' ? 'Not spent yet' : 'Its funding is not in the index'}<small>${e.kind === 'funding' ? 'Every secret behind this lock is still private.' : ''}</small></span><span></span></div>`;
+  const b = blockOf(openB);
+  return `${b && b.txs.length > 1 ? `<button type="button" class="backlink" data-back>↑ ${plural(b.txs.length, 'PQSB transaction')} in this ${b.key === 'mempool' ? 'mempool' : 'block'}</button>` : ''}
+    <div class="txtop"><h2 class="mode-${esc(e.mode)}" tabindex="-1" id="txh"><span class="k${e.kind === 'spend' ? ' s' : ''}" aria-hidden="true">${e.kind === 'spend' ? 'S' : 'F'}</span>${e.kind === 'spend' ? 'Spend' : 'Funding'}${e.height == null ? ', unconfirmed' : ''}</h2>
+    <div class="txid">${esc(e.txid)}</div>
+    <div class="ids">${copyBtn(e.txid, 'txid')}${ext('tx/' + e.txid, 'View on litecoinspace.org')}</div>
+    <p>${verdict(e)}</p></div>
+    ${jump}
+    <div class="grid2"><div><h3>Checks of this ${e.kind}</h3>${checks(e)}</div><div><h3>Transaction</h3>${kv(rows)}</div></div>`;
+}
+function blockinfo(b) {
+  const mp = b.key === 'mempool', fees = b.txs.reduce((a, e) => a + (e.fee || 0), 0);
+  const fund = b.txs.filter(e => e.kind === 'funding'), spends = b.txs.filter(e => e.kind === 'spend');
+  const rows = mp ? [] : [['Hash', `<div class="hashrow"><span class="mono" style="overflow-wrap:anywhere">${esc(b.hash || '–')}</span>${b.hash ? copyBtn(b.hash, 'block hash') : ''}</div>`],
+    ['Mined', `${when(b.time)}, ${ago(Date.now() / 1000 - b.time)} ago`], ['Miner', esc((b.miner && (b.miner.pool || b.miner.tag)) || 'unknown')]];
+  rows.push(['PQSB transactions', `${plural(fund.length, 'funding')}, ${plural(spends.length, 'spend')}`]);
+  if (fund.length) rows.push(['Locked', sat(fund.reduce((a, e) => a + (e.value || 0), 0))]);
+  if (spends.length) rows.push(['Spent', sat(spends.reduce((a, e) => a + (e.value || 0), 0))]);
+  rows.push(['Fees', sat(fees)]);
+  return `<div><h3>${mp ? 'Waiting for a block' : 'This block'}</h3>${kv(rows)}<p class="note">Choose a transaction to see its checks.</p></div>`;
+}
+function panel() {
+  const b = blockOf(openB), el = $('#panel');
+  if (!b) { el.className = ''; el.innerHTML = ''; return; }
+  const mp = b.key === 'mempool', t = b.txs.find(e => e.id === openT);
+  el.className = 'panel';
+  el.innerHTML = `<div class="phead"><h2>${mp ? 'Mempool' : `Block ${n(b.height)}`}</h2>
+    <p>${mp ? 'Spends seen by our node, not yet in a block' : `${esc((b.miner && (b.miner.pool || b.miner.tag)) || 'Unknown miner')}, ${when(b.time)} · ${ext('block/' + b.hash, 'View on litecoinspace.org')}`}</p></div>
+    <div class="pbody"><div class="txs"><h3>${plural(b.txs.length, 'PQSB transaction')}</h3>${b.txs.map(txrow).join('')}</div>
+    <div class="txd" id="txd">${t ? txdetail(t) : blockinfo(b)}</div></div>`;
+}
+
+// ---- state and the URL: #txid or #height. A click adds a history entry, so Back returns to the previous view.
+function hashFor() { const t = openT && allTx().find(e => e.id === openT); return t ? '#' + t.txid : openB && openB !== 'mempool' ? '#' + openB : ''; }
+function select(bk, tid, {push = true, url = true, focus = null, scrollTx = false} = {}) {
+  const b = blockOf(bk);
+  if (b && !tid && b.txs.length === 1) tid = b.txs[0].id;       // a block of one transaction opens straight to it
+  openB = bk; openT = tid || null;
+  show(openB); strip(); panel();
+  const h = hashFor();
+  if (url && h && h !== location.hash) history[push ? 'pushState' : 'replaceState'](null, '', h);
+  const t = openT && b && b.txs.find(e => e.id === openT);
+  if (t) live(`${t.kind === 'spend' ? 'Spend' : 'Funding'} ${short(t.txid)}, ${t.height != null ? 'block ' + n(t.height) : 'in the mempool'}. ${verdictText(t).join(' ')}`);
+  else if (b) live(`${b.key === 'mempool' ? 'Mempool' : 'Block ' + n(b.height)}: ${plural(b.txs.length, 'PQSB transaction')}.`);
+  if (focus === 'block') $(`#strip [data-b="${CSS.escape(openB)}"]`)?.focus();
+  if (focus === 'tx') $(`#panel [data-t="${CSS.escape(openT)}"]`)?.focus({preventScroll: true});
+  if (scrollTx && openT && matchMedia('(max-width: 860px)').matches) { $('#txd').scrollIntoView({block: 'start', behavior: reduced() ? 'auto' : 'smooth'}); $('#txh')?.focus({preventScroll: true}); }
+}
+function header() {
+  const now = Date.now() / 1000, chain = {main: 'Litecoin mainnet', test: 'testnet3', regtest: 'regtest'}[D.chain] || D.chain;
+  $('#status').innerHTML = `${esc(chain)}${D.tip ? `, indexed to block ${n(D.tip.height)}` : ''}<br>${D.updated ? `Updated ${ago(now - D.updated)} ago` : 'Never updated'}`;
+  const old = !D.load_error && (!D.updated || now - D.updated > 3600);    // with no index at all, the error says it
+  const msg = [D.load_note, old ? (D.updated ? `The index was last updated ${ago(now - D.updated)} ago. The scanner may have stopped, so newer transactions may be missing.` : 'The index has never been written by a scan.') : ''].filter(Boolean).join(' ');
+  $('#stale').classList.toggle('hidden', !msg);
+  $('#stale').textContent = msg;
+}
+
+// ---- search: a txid or its first characters, a block height, or a block hash
+let hits = [], hi = 0;
+function matches(q) {
+  q = q.trim().toLowerCase();
+  if (/^\d+$/.test(q)) { const b = blockOf(String(+q)); return b ? [{block: b.key, b}] : []; }
+  if (!/^[0-9a-f]{4,64}$/.test(q)) return [];
+  const out = [], seen = new Set();
+  if (q.length === 64) for (const b of BLOCKS) if (b.hash === q) out.push({block: b.key, b});
+  for (const e of allTx()) if (e.txid.startsWith(q) && !seen.has(e.txid)) { seen.add(e.txid); out.push({e}); }
+  return out.slice(0, 8);
+}
+function noMatch(q) {
+  if (/^\d+$/.test(q)) {
+    const h = +q;
+    if (D.tip && h > D.tip.height) return `Block ${n(h)} is beyond the index, which reaches block ${n(D.tip.height)}.`;
+    if (D.start_height != null && h < D.start_height) return `Block ${n(h)} is before the scan, which starts at block ${n(D.start_height)}.`;
+    return `Block ${n(h)} has no PQSB transaction.`;
+  }
+  if (!/^[0-9a-f]+$/i.test(q)) return 'Search a txid (hexadecimal), a block height or a block hash.';
+  if (q.length < 4) return 'Type at least 4 characters of a txid.';
+  return q.length === 64 ? 'No PQSB transaction or block with PQSB transactions has this hash.' : 'No PQSB transaction starts with these characters.';
+}
+function setOpen(open) { $('#sugg').classList.toggle('hidden', !open); $('#q').setAttribute('aria-expanded', String(open && hits.length > 0)); if (!open) $('#q').removeAttribute('aria-activedescendant'); }
+function suggest() {
+  const q = $('#q').value.trim();
+  hits = q.length >= 3 ? matches(q) : []; hi = 0;
+  if (q.length < 3) { setOpen(false); $('#sugg-list').innerHTML = ''; $('#sugg-msg').textContent = ''; return; }
+  $('#sugg-msg').textContent = hits.length ? '' : noMatch(q);
+  $('#sugg-list').innerHTML = hits.map((h, i) => h.block ? `<div role="option" id="opt-${i}" data-i="${i}" aria-selected="${i === hi}"><span class="k" style="--mk:var(--ink)" aria-hidden="true">#</span><span>${h.block === 'mempool' ? 'Mempool' : 'Block ' + n(+h.block)}</span><span class="mute num">${plural(h.b.txs.length, 'PQSB transaction')}</span></div>`
+    : `<div role="option" id="opt-${i}" data-i="${i}" aria-selected="${i === hi}" class="mode-${esc(h.e.mode)}"><span class="k${h.e.kind === 'spend' ? ' s' : ''}" aria-hidden="true">${h.e.kind === 'spend' ? 'S' : 'F'}</span><span class="mono">${esc(h.e.txid)}</span><span class="mute num">${h.e.height != null ? 'block ' + n(h.e.height) : 'mempool'}</span></div>`).join('');
+  setOpen(true);
+  if (hits.length) $('#q').setAttribute('aria-activedescendant', 'opt-0');
+}
+function go(h, opts = {}) {
+  setOpen(false);
+  if (!h) return;
+  select(h.block || blockKey(h.e), h.block ? null : h.e.id, {scrollTx: true, ...opts});
+}
+
+// ---- events
+$('#strip').addEventListener('click', ev => { const b = ev.target.closest('.blk'); if (b) select(b.dataset.b, null, {focus: 'block'}); });
+$('#strip').addEventListener('keydown', ev => {
+  if (!BLOCKS.length) return;
+  const i = Math.max(0, BLOCKS.findIndex(b => b.key === openB));
+  const j = ev.key === 'Home' ? 0 : ev.key === 'End' ? BLOCKS.length - 1 : ev.key === 'ArrowRight' ? i + 1 : ev.key === 'ArrowLeft' ? i - 1 : null;
+  if (j == null) return;
+  ev.preventDefault();
+  const k = ev.key === 'End' ? newestKey() || BLOCKS[BLOCKS.length - 1].key : BLOCKS[Math.max(0, Math.min(BLOCKS.length - 1, j))].key;
+  select(k, null, {focus: 'block'});
+});
+const page = dir => { start = clampStart(start + dir * perPage()); strip(); };
+$('#prev').onclick = () => page(-1); $('#next').onclick = () => page(1);
+$('#latest').onclick = () => { const k = newestKey(); if (k) { start = clampStart(BLOCKS.length - perPage()); select(k, null, {focus: 'block'}); } };
+$('#oldest').onclick = () => { if (BLOCKS.length) { start = 0; select(BLOCKS[0].key, null, {focus: 'block'}); } };
+$('#range').addEventListener('click', ev => { if (ev.target.closest('#reopen')) { start = null; show(openB); strip(); $(`#strip [data-b="${CSS.escape(openB)}"]`)?.focus(); } });
+let lastPer = 0;
+new ResizeObserver(() => { const p = perPage(); if (D && p !== lastPer) { lastPer = p; show(openB); strip(); } }).observe($('#strip'));
+$('#panel').addEventListener('click', async ev => {
+  if (ev.target.closest('a')) return;
+  const c = ev.target.closest('[data-copy]');
+  if (c) {
+    try { await navigator.clipboard.writeText(c.dataset.copy); live(`Copied the ${c.dataset.what}.`); c.lastChild.textContent = 'Copied'; setTimeout(() => { c.lastChild.textContent = 'Copy'; }, 1600); }
+    catch { live('Copying is blocked here: select the text to copy it.'); }
+    return;
+  }
+  if (ev.target.closest('[data-back]')) { const t = $(`#panel [data-t="${CSS.escape(openT)}"]`); t?.scrollIntoView({block: 'center', behavior: reduced() ? 'auto' : 'smooth'}); t?.focus({preventScroll: true}); return; }
+  const t = ev.target.closest('.tx'); if (t) { select(openB, t.dataset.t, {focus: 'tx', scrollTx: true}); return; }
+  const j = ev.target.closest('[data-go]');
+  if (j) { const e = allTx().find(x => x.id === j.dataset.go); if (e) go({e}); }
+});
+$('#q').addEventListener('input', suggest);
+$('#q').addEventListener('keydown', ev => {
+  const opts = [...document.querySelectorAll('#sugg-list [role="option"]')];
+  if ((ev.key === 'ArrowDown' || ev.key === 'ArrowUp') && opts.length) {
+    ev.preventDefault(); hi = (hi + (ev.key === 'ArrowDown' ? 1 : opts.length - 1)) % opts.length;
+    opts.forEach((o, i) => o.setAttribute('aria-selected', String(i === hi))); $('#q').setAttribute('aria-activedescendant', 'opt-' + hi);
+  }
+  if (ev.key === 'Escape') setOpen(false);
+});
+$('#sform').addEventListener('submit', ev => { ev.preventDefault(); suggest(); if (hits.length) { go(hits[hi]); $('#q').blur(); } });
+$('#sugg').addEventListener('click', ev => { const o = ev.target.closest('[role="option"]'); if (o) go(hits[+o.dataset.i]); });
+document.addEventListener('click', ev => { if (!ev.target.closest('.search')) setOpen(false); });
+function fromHash(h, opts) {
+  h = decodeURIComponent((h ?? location.hash).replace(/^#/, '')).toLowerCase();
+  if (!h) return false;
+  const m = matches(h);
+  if (!m.length) return false;
+  go(m.find(x => x.e && x.e.txid === h) || m[0], opts);
+  return true;
+}
+addEventListener('popstate', () => { if (!fromHash(null, {push: false, scrollTx: false})) select(newestKey() || (BLOCKS[0] && BLOCKS[0].key), null, {push: false}); });
+setInterval(() => { if (D) header(); }, 60000);
+
+async function load() {
+  const asked = location.hash;                               // read before anything rewrites it
+  try {
+    const embedded = document.getElementById('data');
+    if (embedded) D = JSON.parse(embedded.textContent);
+    // no-cache: the browser asks the server each time, and an unchanged index comes back as a short 304, not the whole file
+    else { const r = await fetch('index.json', {cache: 'no-cache'}); if (!r.ok) throw new Error(`HTTP ${r.status}`); D = await r.json(); }
+  } catch (e) {
+    $('#err').classList.remove('hidden');
+    $('#err').textContent = `Could not read index.json (${e.message}). Run python3 -m qsb2 scan to write it, and serve this folder over HTTP.`;
+    D = {entries: [], mempool: [], layouts: {}, chain: 'main', tip: null, updated: null};
+  }
+  D.entries = D.entries || []; D.mempool = D.mempool || []; D.layouts = D.layouts || {};
+  if (D.embedded) document.body.classList.add('embedded');
+  if (D.sample_note) { $('#sample').textContent = D.sample_note; $('#sample').classList.remove('hidden'); }
+  // set by the builder (tools/pqsb_app.py) when it serves this page: the index could not be fetched, or only an older copy
+  if (D.load_error) { $('#err').textContent = `Could not get the explorer's index: ${D.load_error}.`; $('#err').classList.remove('hidden'); }
+  build(); header(); lastPer = perPage();
+  if (!fromHash(asked, {push: false})) {                     // the link's block or transaction, else the newest block
+    const k = newestKey() || (BLOCKS[0] && BLOCKS[0].key);
+    if (k) select(k, null, {url: false}); else strip();
+  }
+}
+load();
+}
+</script>
+</body></html>

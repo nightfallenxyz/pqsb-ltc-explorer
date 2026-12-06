@@ -1,0 +1,363 @@
+{
+ "version": 1,
+ "chain": "main",
+ "updated": 1796574403,
+ "start_height": 3224866,
+ "tip": {
+  "height": 3225401,
+  "hash": "f7fe09eb66c2480ddd2eb2cd1689a9272a0038e6f8e3c72ce7a5d507b47ab02f"
+ },
+ "recent_blocks": [
+  [
+   3225390,
+   "14e321b6746ed01142ef668d32095ecb2c73a8217976a4d772d5d6714c98434c"
+  ],
+  [
+   3225391,
+   "595607981e39f1c2b780e4295a92136a2aa7f9955e9e71f8e60808e4f7b59e7d"
+  ],
+  [
+   3225392,
+   "5f047e3b63d2bab69fd24fc8b7f904c31fea56571dc4205c02e5093e051fdc3e"
+  ],
+  [
+   3225393,
+   "4161cc8dcf72a1d05adfad79753234d24981bd1fa355248ce8d1ce77713c3235"
+  ],
+  [
+   3225394,
+   "3fa21d19a7de60b3851d7336f171ca673d8a2537382dfee2dcaddeb883eafed3"
+  ],
+  [
+   3225395,
+   "341c9a738b0b7b7e447a989bb577db9cd4ff1d86e7451d98f1ca0b0bc87b23ae"
+  ],
+  [
+   3225396,
+   "6bfd02baf4773ebce3b9ff6bbd9ca5f33d3a6f9b40ccc62441bad754d4e43c67"
+  ],
+  [
+   3225397,
+   "cad1969b30989e9f0b8ccaab5d832b9a6bac103e6b2e2247d2eef51b371b0063"
+  ],
+  [
+   3225398,
+   "caab486857808bd2a0338ed80331e5104e6b3775cf8b9c05d7eb0a4fab5eced8"
+  ],
+  [
+   3225399,
+   "44c696ae5bd720d29cb5e183a6b33899abe419cfc7fa9cefecf3a543bf5820ca"
+  ],
+  [
+   3225400,
+   "65b55b1dd4fdc7967a49c84ffcea1844e68c8d3024517a9eed650062d3e70dbe"
+  ],
+  [
+   3225401,
+   "f7fe09eb66c2480ddd2eb2cd1689a9272a0038e6f8e3c72ce7a5d507b47ab02f"
+  ]
+ ],
+ "entries": [
+  {
+   "id": "7e603d879c3ed5a85d1cf924d66eb3f3079653c35b08093d13aad8b3610b1bd0:funding:1",
+   "txid": "7e603d879c3ed5a85d1cf924d66eb3f3079653c35b08093d13aad8b3610b1bd0",
+   "kind": "funding",
+   "n": 1,
+   "mode": "segwit",
+   "layout": "p2wsh-pins",
+   "level": 80,
+   "D": [
+    56,
+    59,
+    59,
+    59,
+    59,
+    59,
+    59,
+    59,
+    59
+   ],
+   "forgery_bits": 80.09,
+   "script_bytes": 1985,
+   "script_ops": 201,
+   "script_sha256": "9b9eaef831db74a16f08ea66e75f6faece59e848c23508518dd316ba3d7d4673",
+   "height": 3224866,
+   "block_hash": "782f9847f2be2b04df1a5ad926bfdb6bbc783387edf1ab370dbb94e76c4a8d92",
+   "position": 241,
+   "time": 1796492667,
+   "miner": {
+    "pool": "litecoinpool.org",
+    "tag": "/LP/"
+   },
+   "fee": 1130,
+   "vsize": 235,
+   "fee_rate": 4.81,
+   "value": 10000000,
+   "out_value": 31275008,
+   "spent_by": {
+    "txid": "9c0df888a5e9c18a2f2bfb779fa43cacb0cbeb4f6b58556ca70108eb32c4f76c",
+    "input": 0,
+    "height": 3224872
+   },
+   "derived": true,
+   "checks": {
+    "script_hash": true
+   },
+   "ok": true,
+   "details": {}
+  },
+  {
+   "id": "9c0df888a5e9c18a2f2bfb779fa43cacb0cbeb4f6b58556ca70108eb32c4f76c:spend:0",
+   "txid": "9c0df888a5e9c18a2f2bfb779fa43cacb0cbeb4f6b58556ca70108eb32c4f76c",
+   "kind": "spend",
+   "n": 0,
+   "mode": "segwit",
+   "layout": "p2wsh-pins",
+   "level": 80,
+   "D": [
+    56,
+    59,
+    59,
+    59,
+    59,
+    59,
+    59,
+    59,
+    59
+   ],
+   "forgery_bits": 80.09,
+   "script_bytes": 1985,
+   "script_ops": 201,
+   "script_sha256": "9b9eaef831db74a16f08ea66e75f6faece59e848c23508518dd316ba3d7d4673",
+   "height": 3224872,
+   "block_hash": "2456efa17ac7dda5b2fbdd1b752fdd11a7aad7c7b4688d2a22256c39a9ed6dcb",
+   "position": 626,
+   "time": 1796493524,
+   "miner": {
+    "pool": "ViaBTC",
+    "tag": "/ViaBTC/Mined by pirogovo/"
+   },
+   "fee": 2000,
+   "vsize": 1063,
+   "fee_rate": 1.88,
+   "value": 10000000,
+   "out_value": 9998000,
+   "funding": {
+    "txid": "7e603d879c3ed5a85d1cf924d66eb3f3079653c35b08093d13aad8b3610b1bd0",
+    "vout": 1,
+    "height": 3224866
+   },
+   "checks": {
+    "script_hash": true,
+    "relay": true,
+    "model": true,
+    "consensus": null,
+    "rebuilt": true,
+    "arrangements": true,
+    "t_lengths": true
+   },
+   "ok": true,
+   "details": {
+    "witness_items": 51,
+    "witness_bytes": 3856,
+    "model": "accepted",
+    "arrangements": 120,
+    "cutoff": 120,
+    "forgery_bits_spend": 80.09,
+    "t_lengths": [
+     56,
+     59,
+     59,
+     59,
+     59,
+     59,
+     59,
+     59,
+     59
+    ]
+   }
+  },
+  {
+   "id": "425d36f51250ba0d4c228f32463f9753bc4753f0df665f8491a3c531a75fe00c:funding:0",
+   "txid": "425d36f51250ba0d4c228f32463f9753bc4753f0df665f8491a3c531a75fe00c",
+   "kind": "funding",
+   "n": 0,
+   "mode": "segwit",
+   "layout": "p2wsh-pins",
+   "level": null,
+   "D": [
+    59,
+    59,
+    59,
+    59,
+    59,
+    59,
+    59,
+    59,
+    59
+   ],
+   "forgery_bits": 56.09,
+   "script_bytes": 1985,
+   "script_ops": 201,
+   "script_sha256": "31dcf223d75f9a9dee3e4f7f7bc4af14e29c8bc4ed3d0314d67e6783c690a00a",
+   "height": 3224950,
+   "block_hash": "4808fbc1a905e4094fe7b44a2c1d99ff7e3966c9732b4b16f96480e68b45b7fa",
+   "position": 241,
+   "time": 1796504316,
+   "miner": {
+    "pool": "AntPool",
+    "tag": "Mined by AntPool"
+   },
+   "fee": 1130,
+   "vsize": 235,
+   "fee_rate": 4.81,
+   "value": 3085467,
+   "out_value": 9996870,
+   "spent_by": {
+    "txid": "06b7210343039506a7de2086540ca33a992a54bbbceb645f76a973cc1e8b0cf1",
+    "input": 0,
+    "height": 3224955
+   },
+   "derived": true,
+   "checks": {
+    "script_hash": true
+   },
+   "ok": true,
+   "details": {}
+  },
+  {
+   "id": "06b7210343039506a7de2086540ca33a992a54bbbceb645f76a973cc1e8b0cf1:spend:0",
+   "txid": "06b7210343039506a7de2086540ca33a992a54bbbceb645f76a973cc1e8b0cf1",
+   "kind": "spend",
+   "n": 0,
+   "mode": "segwit",
+   "layout": "p2wsh-pins",
+   "level": null,
+   "D": [
+    59,
+    59,
+    59,
+    59,
+    59,
+    59,
+    59,
+    59,
+    59
+   ],
+   "forgery_bits": 56.09,
+   "script_bytes": 1985,
+   "script_ops": 201,
+   "script_sha256": "31dcf223d75f9a9dee3e4f7f7bc4af14e29c8bc4ed3d0314d67e6783c690a00a",
+   "height": 3224955,
+   "block_hash": "655eba8e0706e30e243c598153c74d31e59911bfea06daaad84e4059be2348be",
+   "position": 240,
+   "time": 1796504708,
+   "miner": {
+    "pool": "AntPool",
+    "tag": "Mined by AntPool"
+   },
+   "fee": 2000,
+   "vsize": 1116,
+   "fee_rate": 1.79,
+   "value": 3085467,
+   "out_value": 3083467,
+   "funding": {
+    "txid": "425d36f51250ba0d4c228f32463f9753bc4753f0df665f8491a3c531a75fe00c",
+    "vout": 0,
+    "height": 3224950
+   },
+   "checks": {
+    "script_hash": true,
+    "relay": true,
+    "model": true,
+    "consensus": null,
+    "rebuilt": true,
+    "arrangements": true,
+    "t_lengths": true
+   },
+   "ok": true,
+   "details": {
+    "witness_items": 51,
+    "witness_bytes": 3859,
+    "model": "accepted",
+    "arrangements": 120,
+    "cutoff": 120,
+    "forgery_bits_spend": 56.09,
+    "t_lengths": [
+     59,
+     59,
+     59,
+     59,
+     59,
+     59,
+     59,
+     59,
+     59
+    ]
+   }
+  }
+ ],
+ "mempool": [],
+ "layouts": {
+  "p2wsh-pins": {
+   "mode": "segwit",
+   "title": "SegWit PQSB, P2WSH lock with pins",
+   "detail": "9 positions, 79 commitments, 4 pins"
+  },
+  "p2wsh-pins-88": {
+   "mode": "segwit",
+   "title": "SegWit PQSB, P2WSH lock with pins",
+   "detail": "8 positions, 88 commitments, 6 pins"
+  },
+  "p2wsh-nopins-90": {
+   "mode": "segwit",
+   "title": "SegWit PQSB, P2WSH lock without pins",
+   "detail": "10 positions, 90 commitments, no clamp"
+  },
+  "p2wsh-nopins-121": {
+   "mode": "segwit",
+   "title": "SegWit PQSB, P2WSH lock without pins",
+   "detail": "9 positions, 121 commitments, no clamp"
+  },
+  "p2wsh-first": {
+   "mode": "segwit",
+   "title": "SegWit PQSB, first version",
+   "detail": "10 positions, 88 commitments, clamp on the last index"
+  },
+  "legacy-four-206": {
+   "mode": "legacy",
+   "title": "Legacy PQSB, four components",
+   "detail": "list of 206, openings 4, 4, 4, scalars 30, 37, 40, 43"
+  },
+  "legacy-four-222": {
+   "mode": "legacy",
+   "title": "Legacy PQSB, four components",
+   "detail": "list of 222, openings 4, 4, 4, scalars 48, 26, 26, 27"
+  },
+  "legacy-four-230": {
+   "mode": "legacy",
+   "title": "Legacy PQSB, four components",
+   "detail": "list of 230, openings 3, 4, 5, scalars 28, 29, 30, 28"
+  },
+  "legacy-four-157-paper": {
+   "mode": "legacy",
+   "title": "Legacy PQSB, four components (a setting of the paper)",
+   "detail": "list of 157, openings 4, 4, 4, scalars 18, 20, 21, 21"
+  },
+  "legacy-four-110-paper": {
+   "mode": "legacy",
+   "title": "Legacy PQSB, four components (a setting of the paper)",
+   "detail": "list of 110, openings 4, 4, 4, scalars 13, 13, 14, 14"
+  },
+  "legacy-four-220-paper": {
+   "mode": "legacy",
+   "title": "Legacy PQSB, four components (a setting of the paper)",
+   "detail": "list of 220, openings 3, 4, 5, scalars 30, 30, 20, 50"
+  },
+  "unknown": {
+   "mode": null,
+   "title": "PQSB-like, unknown layout",
+   "detail": "20 or more 20-byte commitments and OP_CODESEPARATOR / signature-check blocks, matching no known layout"
+  }
+ }
+}
