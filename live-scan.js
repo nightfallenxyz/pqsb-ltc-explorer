@@ -182,7 +182,8 @@ async function liveScan(fromHeight, toHeight, fetchFn = fetch) {
   for (let h = fromHeight + 1; h <= toHeight; h++) {
     const hash = (await (await fetchFn(`${API}/block-height/${h}`)).text()).trim();
     const raw = new Uint8Array(await (await fetchFn(`${API}/block/${hash}/raw`)).arrayBuffer());
-    for (const m of findPqsbSpends(raw)) found.push({ ...m, height: h, blockHash: hash });
+    const time = new DataView(raw.buffer, raw.byteOffset, raw.byteLength).getUint32(68, true);
+    for (const m of findPqsbSpends(raw)) found.push({ ...m, height: h, blockHash: hash, time });
     scanned++;
   }
   return { scanned, found };

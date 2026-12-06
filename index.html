@@ -145,7 +145,7 @@ body.embedded .top { justify-content: flex-end; }
 <div id="sample" class="callout hidden"></div>
 <div id="stale" class="callout warn hidden" role="status"></div>
 <div id="err" class="callout warn hidden" role="alert"></div>
-<div class="callout">Litecoin port of Espresso Systems&rsquo; PQSB Explorer. Every send here is a level-80 PQSB spend, quantum-resistant &mdash; not uncrackable, not audited, and not ECDSA-free: the script still uses CHECKSIG as its introspection mechanism. Experimental &mdash; do not fund with coins you cannot afford to lose. Index lists the verified Litecoin PQSB transactions from Dec 5, 2026 (blocks 3,224,866&ndash;3,224,955); a full-chain rescan is pending, so other PQSB transactions in that range, if any, are not yet listed.</div>
+<div class="callout">Litecoin port of Espresso Systems&rsquo; PQSB Explorer. Every send here is a level-80 PQSB spend, quantum-resistant &mdash; not uncrackable, not audited, and not ECDSA-free: the script still uses CHECKSIG as its introspection mechanism. Experimental &mdash; do not fund with coins you cannot afford to lose. Index lists the verified Litecoin PQSB transactions from Dec 5, 2026 (blocks 3,224,866&ndash;3,224,955); a full-chain rescan is pending, so other PQSB transactions in that range, if any, are not yet listed. New blocks are also checked live from litecoinspace.org in your browser: a spend found that way is marked unverified until the scanner confirms it.</div>
 <form class="search" id="sform" role="search" autocomplete="off">
     <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M11 11l3.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
     <input id="q" type="search" placeholder="Search a txid, or a block height" aria-label="Search a txid, a block height or a block hash" spellcheck="false"
@@ -160,10 +160,6 @@ body.embedded .top { justify-content: flex-end; }
       <button type="button" id="next" aria-label="Newer blocks"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <button type="button" id="latest" class="latest">Latest block</button></div></div>
   <div class="strip" id="strip" role="group" aria-label="Blocks, oldest to newest. Arrow keys move between them; Home and End go to the oldest and the latest."></div>
-</section>
-<section class="chain" id="live-sec" aria-labelledby="liveh">
-  <div class="chead"><h2 id="liveh">Live — blocks the index has not reached yet</h2></div>
-  <p class="live-body" style="margin:12px 0 0">Checking litecoinspace.org…</p>
 </section>
 <section id="panel"></section>
 <p id="live" class="sr-only" aria-live="polite"></p>
@@ -204,7 +200,7 @@ const CHECKS = {
   t_lengths: ['T has its exact length at each position', 'the short signature at each position against the layout’s D', 'T does not have its exact length at every position'],
   limits: ['Within 10,000 bytes and 201 operations', 'the consensus limits of a script', 'Over 10,000 bytes or 201 operations'],
 };
-let D = null, LOCKS = [], BLOCKS = [], openB = null, openT = null, start = null;
+let D = null, LOCKS = [], BLOCKS = [], openB = null, openT = null, start = null, LIVE = {tip: null, msg: ''};
 const site = () => ({main: 'https://litecoinspace.org/', test: 'https://litecoinspace.org/testnet/'}[D.chain] || null);
 const ext = (path, label) => site() ? `<a class="ext" href="${site()}${path}" target="_blank" rel="noopener">${label}${ICON.out}<span class="sr-only"> (opens in a new tab)</span></a>` : '';
 const allTx = () => [...D.entries, ...(D.mempool || [])];
@@ -214,13 +210,14 @@ const live = msg => { const el = $('#live'); el.textContent = ''; requestAnimati
 function build() {
   const locks = new Map();
   for (const e of D.entries) if (e.kind === 'funding') locks.set(e.id, {f: e, s: null, m: null});
-  const attach = (e, k) => { const id = `${e.funding.txid}:funding:${e.funding.vout}`; if (!locks.has(id)) locks.set(id, {f: null, s: null, m: null, ref: e.funding}); locks.get(id)[k] = e; };
+  // A live-found spend has no funding in the index: group it under its own txid.
+  const attach = (e, k) => { const id = e.funding ? `${e.funding.txid}:funding:${e.funding.vout}` : `live:${e.txid}`; if (!locks.has(id)) locks.set(id, {f: null, s: null, m: null, ref: e.funding || null}); locks.get(id)[k] = e; };
   for (const e of D.entries) if (e.kind === 'spend') attach(e, 's');
   for (const e of D.mempool || []) attach(e, 'm');
   LOCKS = [...locks.values()].map(L => {
     const sp = L.s || L.m, any = sp || L.f;
     Object.assign(L, {sp, any, mode: any.mode, level: any.level, layout: any.layout, D: any.D,
-      state: L.s ? 'spent' : L.m ? 'mempool' : 'unspent', bad: [L.f, L.s, L.m].some(e => e && !e.ok)});
+      state: L.s ? 'spent' : L.m ? 'mempool' : 'unspent', bad: [L.f, L.s, L.m].some(e => e && e.ok === false)});
     for (const e of [L.f, L.s, L.m]) if (e) e.L = L;
     return L;
   });
@@ -236,6 +233,7 @@ const blockKey = e => e.height == null ? 'mempool' : String(e.height);
 const failed = e => Object.entries(e.checks || {}).filter(([, v]) => v === false).map(([k]) => k);
 // One line of status where it says something: failures, an unconfirmed spend, a lock not spent. A passing spend needs no label.
 function note(e) {
+  if (e.live) return 'live · unverified';
   const f = failed(e).length;
   if (f) return `<span class="warn-t">${f === 1 ? 'a check failed' : f + ' checks failed'}</span>`;
   if (e.kind === 'spend' && e.height == null) return 'unconfirmed';
@@ -243,6 +241,7 @@ function note(e) {
   return '';
 }
 function verdictText(e) {
+  if (e.live) return ['Unverified — found live, not yet confirmed by the scanner', ''];
   const v = Object.values(e.checks || {}), f = v.filter(x => x === false).length, nr = v.filter(x => x === null).length;
   if (f) return [`Fails ${f} of ${v.length} checks`, ''];
   return [`Passes ${v.length === 1 ? 'its' : v.length === 2 ? 'both' : 'all ' + v.length} check${v.length === 1 ? '' : 's'}`, nr ? `(${nr} not run)` : ''];
@@ -267,7 +266,7 @@ function strip() {
   let html = '';
   page.forEach((b, i) => {
     if (i) html += '<span class="link" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8h9M8.5 4.5L12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
-    const mp = b.key === 'mempool', bad = b.txs.some(e => !e.ok), cur = openB === b.key;
+    const mp = b.key === 'mempool', bad = b.txs.some(e => e.ok === false), cur = openB === b.key;
     // one tab stop for the row: the open block, or the first block on the page when the open one is elsewhere
     const tab = cur || (!onPage && i === 0) ? 0 : -1;
     html += `<button type="button" class="blk${mp ? ' mp' : ''}" data-b="${esc(b.key)}" tabindex="${tab}" aria-current="${cur}" aria-controls="panel">
@@ -342,13 +341,16 @@ function txdetail(e) {
       <span>${other.kind === 'spend' ? 'Spent by' : 'Funded by'} <span class="mono">${short(other.txid)}</span><small>${other.height != null ? 'block ' + n(other.height) : 'in the mempool'}${e.kind === 'funding' && other.height != null && e.height != null ? `, held ${plural(other.height - e.height, 'block')}` : ''}</small></span>${ICON.go}</button>`
     : `<div class="jump"><span class="k s" aria-hidden="true">–</span><span>${e.kind === 'funding' ? 'Not spent yet' : 'Its funding is not in the index'}<small>${e.kind === 'funding' ? 'Every secret behind this lock is still private.' : ''}</small></span><span></span></div>`;
   const b = blockOf(openB);
+  // A live-found spend has no checks yet: say so plainly instead of claiming it passes.
+  const verdictHtml = e.live ? '<span class="warn-t">Unverified — found live by its shape (one input, 51 witness items, the 1,985-byte script). The scanner has not confirmed it yet.</span>' : verdict(e);
+  const checksHtml = e.live ? '<p style="margin:0">No checks have run on this transaction yet. It was found live in the block, not from the index; the scanner will verify it and add it to the index.</p>' : checks(e);
   return `${b && b.txs.length > 1 ? `<button type="button" class="backlink" data-back>↑ ${plural(b.txs.length, 'PQSB transaction')} in this ${b.key === 'mempool' ? 'mempool' : 'block'}</button>` : ''}
     <div class="txtop"><h2 class="mode-${esc(e.mode)}" tabindex="-1" id="txh"><span class="k${e.kind === 'spend' ? ' s' : ''}" aria-hidden="true">${e.kind === 'spend' ? 'S' : 'F'}</span>${e.kind === 'spend' ? 'Spend' : 'Funding'}${e.height == null ? ', unconfirmed' : ''}</h2>
     <div class="txid">${esc(e.txid)}</div>
     <div class="ids">${copyBtn(e.txid, 'txid')}${ext('tx/' + e.txid, 'View on litecoinspace.org')}</div>
-    <p>${verdict(e)}</p></div>
+    <p>${verdictHtml}</p></div>
     ${jump}
-    <div class="grid2"><div><h3>Checks of this ${e.kind}</h3>${checks(e)}</div><div><h3>Transaction</h3>${kv(rows)}</div></div>`;
+    <div class="grid2"><div><h3>Checks of this ${e.kind}</h3>${checksHtml}</div><div><h3>Transaction</h3>${kv(rows)}</div></div>`;
 }
 function blockinfo(b) {
   const mp = b.key === 'mempool', fees = b.txs.reduce((a, e) => a + (e.fee || 0), 0);
@@ -356,8 +358,9 @@ function blockinfo(b) {
   const rows = mp ? [] : [['Hash', `<div class="hashrow"><span class="mono" style="overflow-wrap:anywhere">${esc(b.hash || '–')}</span>${b.hash ? copyBtn(b.hash, 'block hash') : ''}</div>`],
     ['Mined', `${when(b.time)}, ${ago(Date.now() / 1000 - b.time)} ago`], ['Miner', esc((b.miner && (b.miner.pool || b.miner.tag)) || 'unknown')]];
   rows.push(['PQSB transactions', `${plural(fund.length, 'funding')}, ${plural(spends.length, 'spend')}`]);
-  if (fund.length) rows.push(['Locked', sat(fund.reduce((a, e) => a + (e.value || 0), 0))]);
-  if (spends.length) rows.push(['Spent', sat(spends.reduce((a, e) => a + (e.value || 0), 0))]);
+  const locked = fund.reduce((a, e) => a + (e.value || 0), 0), spent = spends.reduce((a, e) => a + (e.value || 0), 0);
+  if (fund.length && locked) rows.push(['Locked', sat(locked)]);
+  if (spends.length && spent) rows.push(['Spent', sat(spent)]);
   rows.push(['Fees', sat(fees)]);
   return `<div><h3>${mp ? 'Waiting for a block' : 'This block'}</h3>${kv(rows)}<p class="note">Choose a transaction to see its checks.</p></div>`;
 }
@@ -390,7 +393,8 @@ function select(bk, tid, {push = true, url = true, focus = null, scrollTx = fals
 }
 function header() {
   const now = Date.now() / 1000, chain = {main: 'Litecoin mainnet', test: 'testnet3', regtest: 'regtest'}[D.chain] || D.chain;
-  $('#status').innerHTML = `${esc(chain)}${D.tip ? `, indexed to block ${n(D.tip.height)}` : ''}<br>${D.updated ? `Updated ${ago(now - D.updated)} ago` : 'Never updated'}`;
+  const liveBit = LIVE.tip && (!D.tip || LIVE.tip > D.tip.height) ? `, live to block ${n(LIVE.tip)}` : '';
+  $('#status').innerHTML = `${esc(chain)}${D.tip ? `, indexed to block ${n(D.tip.height)}` : ''}${liveBit}<br>${D.updated ? `Updated ${ago(now - D.updated)} ago` : 'Never updated'}${LIVE.msg ? `<br>${esc(LIVE.msg)}` : ''}`;
   const old = !D.load_error && (!D.updated || now - D.updated > 3600);    // with no index at all, the error says it
   const msg = [D.load_note, old ? (D.updated ? `The index was last updated ${ago(now - D.updated)} ago. The scanner may have stopped, so newer transactions may be missing.` : 'The index has never been written by a scan.') : ''].filter(Boolean).join(' ');
   $('#stale').classList.toggle('hidden', !msg);
@@ -516,15 +520,15 @@ async function load() {
 }
 load();
 
-// ---- live check: blocks past the index, read straight from litecoinspace.org in this browser.
-// The index is the verified record; this only covers the gap after it, and it finds spends only —
-// a funding pays to a P2WSH output, and any P2WSH output could be a vault, so fundings cannot be
-// recognised from block data alone. A match here is a shape match only (one input, 51 witness
-// items, the 1,985-byte script); it is listed as unverified until the scanner confirms it.
+// ---- live check: blocks past the index, read straight from litecoinspace.org in this browser,
+// merged into the one list above — there is no separate live section. The index is the
+// verified record and the seed that makes the page instant; this only covers the gap after it,
+// and it finds spends only — a funding pays to a P2WSH output, and any P2WSH output could be
+// a vault, so fundings cannot be recognised from block data alone. A match here is a shape
+// match only (one input, 51 witness items, the 1,985-byte script); it is listed as unverified
+// until the scanner confirms it and the index takes over.
 async function liveCheck() {
-  const sec = $('#live-sec'), body = sec.querySelector('.live-body');
-  const done = html => { body.outerHTML = html; };
-  if (typeof liveScan !== 'function') { done('<p style="margin:12px 0 0">Live check unavailable: live-scan.js did not load. The index above is still the verified record.</p>'); return; }
+  if (typeof liveScan !== 'function') { LIVE.msg = 'Live check unavailable: live-scan.js did not load.'; header(); return; }
   const from = D.tip ? D.tip.height : (D.start_height || 0) - 1;
   let tip;
   try {
@@ -533,23 +537,32 @@ async function liveCheck() {
     tip = parseInt(await r.text(), 10);
     if (!Number.isFinite(tip)) throw new Error('bad tip');
   } catch (e) {
-    done('<p style="margin:12px 0 0">Live check unavailable: litecoinspace.org could not be reached. The index above is still the verified record.</p>');
-    return;
+    LIVE.msg = 'Live check unavailable: litecoinspace.org could not be reached.';
+    header(); return;
   }
+  LIVE.tip = tip;
   const gap = tip - from;
-  if (gap <= 0) { done(`<p style="margin:12px 0 0">Up to date: the index reaches the chain tip (block ${n(tip)}).</p>`); return; }
+  if (gap <= 0) { LIVE.msg = 'Live: up to date with the chain tip.'; header(); return; }
   const CAP = 25, startH = Math.max(from + 1, tip - CAP + 1);
-  body.textContent = `Checking blocks ${n(startH)} to ${n(tip)} against litecoinspace.org…`;
   try {
     const {scanned, found} = await liveScan(startH - 1, tip);
-    if (!found.length) {
-      done(`<p style="margin:12px 0 0">Checked ${plural(scanned, 'new block')} (blocks ${n(startH)} to ${n(tip)}) against litecoinspace.org: no PQSB spends found.${gap > CAP ? ` The index is ${n(gap)} blocks behind; the live check only covers the last ${CAP}.` : ''}</p>`);
-      return;
+    const known = new Set(allTx().map(e => e.txid));
+    let added = 0;
+    for (const f of found) {
+      if (known.has(f.txid)) continue;
+      D.entries.push({id: `${f.txid}:spend:0`, txid: f.txid, kind: 'spend', n: 0, mode: 'segwit',
+        layout: 'p2wsh-pins', level: null, D: null, forgery_bits: null,
+        height: f.height, block_hash: f.blockHash, position: f.position, time: f.time,
+        fee: null, vsize: null, value: null, out_value: null, checks: {}, details: {}, live: true});
+      added++;
     }
-    done(`<div style="margin-top:12px"><p style="margin:0 0 8px">Checked ${plural(scanned, 'new block')} (blocks ${n(startH)} to ${n(tip)}) and found ${plural(found.length, 'PQSB spend')} — <b>unverified, shape match only</b>. It will appear in the index above once the scanner confirms it.</p>` +
-      found.map(f => `<div class="tx" style="cursor:default"><span class="k s" aria-hidden="true">S</span><span><b>Spend, block ${n(f.height)}</b><span class="mono">${esc(f.txid)}</span></span><span class="r">${ext('tx/' + f.txid, 'View on litecoinspace.org')}</span></div>`).join('') + '</div>');
+    LIVE.msg = added ? `Live: ${plural(added, 'new spend')} found in blocks ${n(startH)} to ${n(tip)}, unverified.`
+      : `Live: checked ${plural(scanned, 'new block')}, no new PQSB spends.`;
+    if (added) { build(); show(openB); strip(); panel(); }
+    header();
   } catch (e) {
-    done('<p style="margin:12px 0 0">Live check failed while reading blocks from litecoinspace.org. The index above is still the verified record.</p>');
+    LIVE.msg = 'Live check failed while reading blocks from litecoinspace.org.';
+    header();
   }
 }
 }
