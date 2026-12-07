@@ -1,29 +1,13 @@
 {
  "version": 1,
  "chain": "main",
- "updated": 1796604542,
+ "updated": 1796605145,
  "start_height": 3224866,
  "tip": {
-  "height": 3225591,
-  "hash": "7aeaba36e90235a1af9339c6a1a5bec4fb62d7b681dfbdd8c464e2ca44616ecb"
+  "height": 3225595,
+  "hash": "4dd70a0fde90fa2cd65e21835950d366cd5b56ea1b9e1ff48961df3a94321869"
  },
  "recent_blocks": [
-  [
-   3225580,
-   "846bb6c2195fea431eab88f83e8effe6d8419238a083d07e61bb76d46e3fc578"
-  ],
-  [
-   3225581,
-   "8d4d3aadede40c6f0da1ae265ddc8600dbf9127ef123d7f09569e16cea9efef5"
-  ],
-  [
-   3225582,
-   "6acd250d2ce62c6c6290d3c7c1339159d9db608117ac9176efc369aa809dc148"
-  ],
-  [
-   3225583,
-   "9e604b2e6854eafc496b2c082e21148cfbceb29a3a8477f52346cb5792a996ea"
-  ],
   [
    3225584,
    "122f621d95e29ab41f01d25d6554c1529059af89f2ab84be65c19e793318e68f"
@@ -55,6 +39,22 @@
   [
    3225591,
    "7aeaba36e90235a1af9339c6a1a5bec4fb62d7b681dfbdd8c464e2ca44616ecb"
+  ],
+  [
+   3225592,
+   "4bcb97daa96b44485535fdf970b344e090a8f4278c4da67d7fe754077f94d777"
+  ],
+  [
+   3225593,
+   "9460fe46085eace17d0f127d855ce544de5d2d76d86cd41d99aeedba84c763a6"
+  ],
+  [
+   3225594,
+   "5306dbc1419c7d93e66d1730b75b6f90012bc2ba1a8c723d26ac14b5b6b94271"
+  ],
+  [
+   3225595,
+   "4dd70a0fde90fa2cd65e21835950d366cd5b56ea1b9e1ff48961df3a94321869"
   ]
  ],
  "entries": [
@@ -1940,6 +1940,54 @@
    "ok": true
   },
   {
+   "id": "ad7cbd75dcf05d13c9f487fc2153ea9ab2c35baf832ac9fb63a89c01eb2b0c41:funding:1",
+   "txid": "ad7cbd75dcf05d13c9f487fc2153ea9ab2c35baf832ac9fb63a89c01eb2b0c41",
+   "kind": "funding",
+   "n": 1,
+   "mode": "segwit",
+   "layout": "p2wsh-pins",
+   "level": 80,
+   "D": [
+    56,
+    59,
+    59,
+    59,
+    59,
+    59,
+    59,
+    59,
+    59
+   ],
+   "forgery_bits": 80.09,
+   "script_bytes": 1985,
+   "script_ops": 201,
+   "script_sha256": "d6992da2b8b8eaca58ed93ed4484415edb0ab87aeac0da7007dae60d5e950177",
+   "height": 3225586,
+   "block_hash": "7c9241fcc46cd51c1a08e9fa72eca4acd538ec6a66e76df09d1fbb312c659a1d",
+   "position": 189,
+   "time": 1796602829,
+   "miner": {
+    "tag": "emcd_R30,",
+    "pool": "EMCD"
+   },
+   "fee": 2000,
+   "vsize": 1106,
+   "fee_rate": 1.81,
+   "value": 2341086,
+   "out_value": 14341086,
+   "spent_by": {
+    "txid": "8a1e4bf0e336b95cffbc43757528e8fb58fccb084db8eb494be3ab00dff50716",
+    "input": 0,
+    "height": 3225594
+   },
+   "derived": true,
+   "details": {},
+   "checks": {
+    "script_hash": true
+   },
+   "ok": true
+  },
+  {
    "id": "ad7cbd75dcf05d13c9f487fc2153ea9ab2c35baf832ac9fb63a89c01eb2b0c41:spend:0",
    "txid": "ad7cbd75dcf05d13c9f487fc2153ea9ab2c35baf832ac9fb63a89c01eb2b0c41",
    "kind": "spend",
@@ -2049,6 +2097,77 @@
    "funding": {
     "txid": "5610e25834cfc54846f40c4691c41cf463819abc5b43ba582c2e2505ba144797",
     "vout": 0,
+    "height": 3225586
+   },
+   "checks": {
+    "script_hash": true,
+    "relay": true,
+    "model": true,
+    "consensus": null,
+    "rebuilt": true,
+    "arrangements": true,
+    "t_lengths": true
+   },
+   "ok": true,
+   "details": {
+    "witness_items": 51,
+    "witness_bytes": 3856,
+    "model": "accepted",
+    "arrangements": 120,
+    "cutoff": 120,
+    "forgery_bits_spend": 80.09,
+    "t_lengths": [
+     56,
+     59,
+     59,
+     59,
+     59,
+     59,
+     59,
+     59,
+     59
+    ]
+   }
+  },
+  {
+   "id": "8a1e4bf0e336b95cffbc43757528e8fb58fccb084db8eb494be3ab00dff50716:spend:0",
+   "txid": "8a1e4bf0e336b95cffbc43757528e8fb58fccb084db8eb494be3ab00dff50716",
+   "kind": "spend",
+   "n": 0,
+   "mode": "segwit",
+   "layout": "p2wsh-pins",
+   "level": 80,
+   "D": [
+    56,
+    59,
+    59,
+    59,
+    59,
+    59,
+    59,
+    59,
+    59
+   ],
+   "forgery_bits": 80.09,
+   "script_bytes": 1985,
+   "script_ops": 201,
+   "script_sha256": "d6992da2b8b8eaca58ed93ed4484415edb0ab87aeac0da7007dae60d5e950177",
+   "height": 3225594,
+   "block_hash": "5306dbc1419c7d93e66d1730b75b6f90012bc2ba1a8c723d26ac14b5b6b94271",
+   "position": 126,
+   "time": 1796604696,
+   "miner": {
+    "tag": "Mined by AntPool vy5w mm>GB",
+    "pool": "AntPool"
+   },
+   "fee": 2000,
+   "vsize": 1063,
+   "out_value": 2339086,
+   "value": 2341086,
+   "fee_rate": 1.88,
+   "funding": {
+    "txid": "ad7cbd75dcf05d13c9f487fc2153ea9ab2c35baf832ac9fb63a89c01eb2b0c41",
+    "vout": 1,
     "height": 3225586
    },
    "checks": {
