@@ -1,21 +1,13 @@
 {
  "version": 1,
  "chain": "main",
- "updated": 1796777942,
+ "updated": 1796778540,
  "start_height": 3224866,
  "tip": {
-  "height": 3226703,
-  "hash": "40e7b6cbc3324652b2185280e503039ba02e9930a4988428a1f1ae0b59b8f67d"
+  "height": 3226705,
+  "hash": "3ba714629c4f14efe4495db03ee555d03f72365adedddd63116a9037b5dd42c9"
  },
  "recent_blocks": [
-  [
-   3226692,
-   "f3b143ed5aeb74a22e07c4a81f5703098f4b940420a4c2a91ae7a98b45e80e55"
-  ],
-  [
-   3226693,
-   "1a177d49f4f1053784bc7cd05c008e0a24285af9e4fa8fe3ae8fc46a3a8e5ba2"
-  ],
   [
    3226694,
    "751d5d632170d892fc3b3ffa99140aed300647bba7026f7bcd5aaa645db22c53"
@@ -55,6 +47,14 @@
   [
    3226703,
    "40e7b6cbc3324652b2185280e503039ba02e9930a4988428a1f1ae0b59b8f67d"
+  ],
+  [
+   3226704,
+   "3bc23b52f5d85fbb39e4fd492f4a0c52506067c7eff86b55729fc368301ee572"
+  ],
+  [
+   3226705,
+   "3ba714629c4f14efe4495db03ee555d03f72365adedddd63116a9037b5dd42c9"
   ]
  ],
  "entries": [
