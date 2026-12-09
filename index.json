@@ -1,29 +1,13 @@
 {
  "version": 1,
  "chain": "main",
- "updated": 1796843944,
+ "updated": 1796844540,
  "start_height": 3224866,
  "tip": {
-  "height": 3227135,
-  "hash": "8e7f396bd8a41df7b956906a0c697d4a67f8caaf526371da023c2140a6cbfafb"
+  "height": 3227139,
+  "hash": "878ebbd9d67f9cbafdb2ea464d62dea8610464f4dfe38ffbec5700260e9ca4ee"
  },
  "recent_blocks": [
-  [
-   3227124,
-   "89b15d33f36bc72d173eeee62021ad711acabad269faf80503f64c4ee153568f"
-  ],
-  [
-   3227125,
-   "8c502e6aa7caacee26fa1fb6450dda61c69eea54bd1b7692b40ed8f9588ea647"
-  ],
-  [
-   3227126,
-   "f77c05b588a3889f82fe60a6d33b8b3fa49f3d1947cbb12ed9a321d3a34eaae9"
-  ],
-  [
-   3227127,
-   "6683596368ba304391b60275c28930cb6bc4af4c5a1718a6a6db98e7bec0be80"
-  ],
   [
    3227128,
    "d370f3a1887d6ae7fcec330636b1da978381f55891beeb66fd9133f7521b7dc3"
@@ -55,6 +39,22 @@
   [
    3227135,
    "8e7f396bd8a41df7b956906a0c697d4a67f8caaf526371da023c2140a6cbfafb"
+  ],
+  [
+   3227136,
+   "fe38575e6302c9a0f6068dae05aa33e2a466cc3271fc514ed79014b2b65c69ac"
+  ],
+  [
+   3227137,
+   "dd5c1afbf382cac43f30884c816e2d957bc8890f36c0ecf18f331dc2a6b7dc81"
+  ],
+  [
+   3227138,
+   "bc31ff94fe8c9f927b7dc204bc7413c6c59886f9d1380f6a1dd15d8ab9462aa6"
+  ],
+  [
+   3227139,
+   "878ebbd9d67f9cbafdb2ea464d62dea8610464f4dfe38ffbec5700260e9ca4ee"
   ]
  ],
  "entries": [
